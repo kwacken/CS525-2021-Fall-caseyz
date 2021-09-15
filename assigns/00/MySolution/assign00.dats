@@ -27,6 +27,14 @@ fun factorial : int -> int
 //
 extern fun int_test(): int
 //
+implement int_test(): int = loop(1, 0) where {
+  fun loop(total: int, count: int): int =
+    if total = 0 then count
+    else loop(total + total, count + 1)
+}
+
+implement main0 () = println!(int_test())
+
 (* ****** ****** *)
 //
 // HX: 10 points
