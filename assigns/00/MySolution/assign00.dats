@@ -33,8 +33,6 @@ implement int_test(): int = loop(1, 0) where {
     else loop(total + total, count + 1)
 }
 
-implement main0 () = println!(int_test())
-
 (* ****** ****** *)
 //
 // HX: 10 points
@@ -122,5 +120,28 @@ in
 end
 
 (* ****** ****** *)
+
+fun intlist_eq(a: intlist, b: intlist): bool =
+  case a of
+  | nil() => (case b of
+              | nil() => true
+              | cons(_, _) => false)
+  | cons(x, a) => (case b of
+                   | nil() => false
+                   | cons(y, b) => x = y && intlist_eq(a, b))
+
+
+implement main0 () = (
+   println!("int_test = ", int_test());
+   println!("ghaap(7) = ", ghaap(7), "; gheep(7) = ", gheep(7));
+   if intlist_eq(intlist_append(
+                   cons(1, cons(2, cons(3, nil()))),
+                   cons(4, cons(5, cons(5, nil())))),
+                 cons(1, cons(2, cons(3,
+                     cons(4, cons(5, cons(5, nil()))))))) then
+     println!("[1, 2, 3] ++ [4, 5, 6] = [1, 2, 3, 4, 5, 6]")
+   else
+     println!("[1, 2, 3] ++ [4, 5, 6] != [1, 2, 3, 4, 5, 6]")
+)
 
 (* end of [assign00.dats] *)
