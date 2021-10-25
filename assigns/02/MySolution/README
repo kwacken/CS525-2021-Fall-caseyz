@@ -1,0 +1,44 @@
+1) Does your code typecheck? Yes
+
+`patscc -tcats /home/casey/bu/CS525/assigns/02/MySolution/assign02.dats`
+
+2) Does your code compile? Yes
+
+`patscc assign02.dats -o assign02_dats -DATS_MEMALLOC_LIBC`
+
+3) Does it run? Have you tested it in a test run? Yes
+
+`./assign02_dats`
+
+4) Finally, please include a session.txt file that records the command lines
+used and the output generated during a test run of your code.
+
+```
+[casey MySolution]$ make
+patscc assign02.dats -o assign02_dats -DATS_MEMALLOC_LIBC
+[casey MySolution]$ ./assign02_dats
+Fact(5) = 120
+Fact(5) = T0Vint(120)
+T0Mtup(T0Mint(1); T0Mint(2); T0Mint(3); )
+ ==>
+T0Vtup(T0Vint(2); T0Vint(3); T0Vint(4); )
+[casey MySolution]$
+```
+
+X) Notes
+
+As I note in my assign02.dats, I had a very strange issues which caused the need
+for the `breakdown` function. If I replace its usage (for example at 176) with
+`val- T0Vint(i1) = index(vs, 0)`, then I get the following error on
+typechecking:
+```
+(line=176, offs=27): error(3): the constructor pattern cannot be assigned the type [S2EVar(5343)].
+```
+
+But the `val` should (?) be doing the same thing as the "breakdown" function. I
+don't understand the type error, so I had no way of really debugging it. Also,
+inline-ing the `case` has the same issue. It has to have something to do with
+the existential (E) variable (Var), I am assuming, but I have no clue how it is
+breaking.
+
+

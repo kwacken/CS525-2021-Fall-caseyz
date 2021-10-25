@@ -17,6 +17,18 @@ extern fun{a:t@ype}
 remove{n:nat}(l : list(a, n), f: a -<cloref1> bool):
   [m:nat | m <= n] list(a, m)
 
+extern fun{a:t@ype}{b:t@ype}
+map{n:nat}(l : list(a, n), f: a -<cloref1> b): list(b, n)
+
+extern fun{a:t@ype}
+for_each{n:nat}(l : list(a, n), f: a -<cloref1> void): void
+
+extern fun{a:t@ype}
+index{n:nat}{m : nat | m < n}(l : list(a, n), i : int(m)): a
+
+extern fun{a:t@ype}
+length{n:nat}(l : list(a, n)): int(n)
+
 (* **** DEFINITIONS **** *)
 
 local
@@ -46,6 +58,33 @@ implement{a} remove(l, f) = loop(l, nil) where {
       else
         loop(l, x :: acc)
 }
+
+implement{a}{b} map(l, f) =
+  case+ l of
+  | nil() => nil
+  | x :: l => f(x) :: map(l, f)
+
+implement{a} for_each(l, f) =
+  case+ l of
+  | nil() => ()
+  | x :: l => (f(x); for_each(l, f))
+
+implement{a} length(l) = length_helper(l, 0) where {
+  fun length_helper{n:nat}{m:nat}
+      (l : list(a, n), acc : int(m)): int(m + n) =
+    case+ l of
+    | nil() => acc
+    | _ :: l => length_helper(l, 1 + acc)
+
+}
+
+implement{a} index(l, i) =
+  case+ l of
+  | x :: l =>
+    if i = 0 then
+      x
+    else
+      index(l, i - 1)
 
 #ifdef TESTING
 #then
