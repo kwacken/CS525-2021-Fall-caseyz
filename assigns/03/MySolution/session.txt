@@ -1,0 +1,4 @@
+[casey MySolution]$ make
+patscc lambda0.dats -o lambda0_dats -DATS_MEMALLOC_LIBC -D_GNU_SOURCE
+[casey MySolution]$ ./lambda0_dats
+(int => int)

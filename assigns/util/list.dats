@@ -13,6 +13,9 @@ reverse{n:nat}(l : list(a, n)): list(a, n)
 extern fun{a:t@ype}
 contains{n:nat}(l : list(a, n), f: a -<cloref1> bool): bool
 
+extern fun{a:t@ype}{b:t@ype}
+equal{n:nat}(l1 : list(a, n), l2 : list(b, n), f: (a, b) -<cloref1> bool): bool
+
 extern fun{a:t@ype}
 remove{n:nat}(l : list(a, n), f: a -<cloref1> bool):
   [m:nat | m <= n] list(a, m)
@@ -41,6 +44,12 @@ in
 implement{a} reverse(l) = rev_onto(l, nil)
 implement{a} append(l, b) = rev_onto(reverse(l), b)
 end
+
+implement{a}{b} equal(l1, l2, eq) =
+  case+ (l1, l2) of
+  | (nil(), nil()) => true
+  | (x :: l1, y :: l2) => eq(x, y) && equal(l1, l2, eq)
+  | (_, _) => false
 
 implement{a} contains(l, f) =
   case+ l of

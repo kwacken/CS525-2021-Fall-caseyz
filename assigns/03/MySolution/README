@@ -1,0 +1,15 @@
+1) Does your code typecheck? Yes
+
+2) Does your code compile? Yes
+
+`patscc lambda0.dats -o lambda0_dats -DATS_MEMALLOC_LIBC -D_GNU_SOURCE`
+
+3) Does it run? Have you tested it in a test run? Yes
+
+`./lambda0_dats`
+
+4) Finally, please include a session.txt file that records the command lines
+used and the output generated during a test run of your code.
+
+
+
