@@ -35,7 +35,7 @@ typedef topr0 = string
 datatype
 tctx0 =
 | CTXnil of ()
-| CTXcons of (tvar0, tctx0, tctx0)
+| CTXcons of (tvar0, type0, tctx0)
 
 (* ****** ****** *)
 //
