@@ -1,0 +1,10 @@
+[casey MySolution]$ make
+patscc assign04.dats -o assign04_dats -DATS_MEMALLOC_LIBC -D_GNU_SOURCE
+cc prime.cpp -o prime_cpp
+
+[casey MySolution]$ ./assign04_dats
+(int => bool)
+
+[casey MySolution]$ ./prime_cpp
+12: false
+7: true
