@@ -1,0 +1,5 @@
+[casey MySolution]$ make
+patscc lambda0-infer.dats -o lambda0-infer_dats -DATS_MEMALLOC_LIBC -D_GNU_SOURCE
+
+[casey MySolution]$ ./lambda5-infer_dats
+Got: T0Pfun(T0Pbas(int); T0Pbas(int))
