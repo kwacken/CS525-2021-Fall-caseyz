@@ -351,7 +351,83 @@ case+ trm0 of
 | T1Mref_set(t1, t2) => T2Mref_set(trans12_env(t1, env0), trans12_env(t2, env0))
 ) (* end of [trans12_env] *)
 
+(* ****** ****** *)
+
+typedef stamp = int
+
+local
+
+assume
+t2var_type =
+ref@{
+t2var_t1var= t1var
+,
+t2var_t1ype= t1ype
+,
+t2var_stamp= stamp
+}
+
+val
+the_t2var_stamp =
+ref_make_elt<stamp>(1)
+
+fun
+t2var_stamp_new
+((*void*)): int =
+let
+val
+stamp =
+!the_t2var_stamp
+in
+!the_t2var_stamp := stamp+1; stamp
+end // end of [t2var_stamp_new]
+
+in
 
 (* ****** ****** *)
+implement
+t2var_get_stamp
+(X) = X->t2var_stamp
+implement
+t2var_get_t1ype
+(X) = X->t2var_t1ype
+(* ****** ****** *)
+
+implement
+t2var_new() =
+ref@{
+t2var_t1var= ""
+,
+t2var_t1ype= t1ype_new_ext()
+,
+t2var_stamp= t2var_stamp_new()
+}
+
+(* ****** ****** *)
+
+implement
+t2var_new_t1var
+(name) =
+let
+val X = t2var_new()
+in
+  X->t2var_t1var := name; X
+end
+
+(* ****** ****** *)
+implement
+fprint_t2var(out, X) =
+{
+val () =
+fprint!(out, X->t2var_t1var)
+val () =
+fprint!(out, "[", X->t2var_stamp, "]")
+}
+
+implement print_t2var(X) =
+  fprint_t2var(stdout_ref, X)
+(* ****** ****** *)
+
+end // end of [local]
 
 (* end of [lambda2.dats] *)

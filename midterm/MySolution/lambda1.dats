@@ -129,6 +129,12 @@ in(*in-of-local*)
 implement
 t1xyz_new() = ref(myoptn_nil())
 
+implement t1xyz_equal(X1, X2) =
+  ($UNSAFE.cast{ptr}(X1) = $UNSAFE.cast{ptr}(X2))
+
+implement t1xyz_get_t1ype(X) = !X
+implement t1xyz_set_t1ype(X, v) = !X := some(v)
+
 (* ****** ****** *)
 
 implement

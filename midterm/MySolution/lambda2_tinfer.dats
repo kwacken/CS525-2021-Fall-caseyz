@@ -149,8 +149,24 @@ implement tinfer0_env(prgm, ctx0) =
     in
       T2
     end
+  | T2Mopr("+", t1 :: t2 :: mylist_nil()) => let
+      val T1 = tinfer0_env(t1, ctx0)
+      val T2 = tinfer0_env(t2, ctx0)
+      val-00 = t1ype_unify(T1, T1Pint)
+      val-00 = t1ype_unify(T2, T1Pint)
+    in
+      T1Pint
+    end
+  | T2Mopr("=", t1 :: t2 :: mylist_nil()) => let
+      val T1 = tinfer0_env(t1, ctx0)
+      val T2 = tinfer0_env(t2, ctx0)
+      val-00 = t1ype_unify(T1, T1Pint)
+      val-00 = t1ype_unify(T2, T1Pint)
+    in
+      T1Pbtf
+    end
   | T2Mopr(_, _) => exit(1)
-    where { val () = println!("No operators implemented") }
+    where { val () = println!("Operator not implemented") }
   //
   | T2Mift(t1, t2, t3) => let
       val T1 = tinfer0_env(t1, ctx0)
@@ -187,12 +203,12 @@ implement tinfer0_env(prgm, ctx0) =
       T1Ptup(T1, T2)
     end
   | T2Mfst(t1) => let
-      val- T1Ptup(T1, _) = tinfer0_env(t1, ctx0)
+      val- T1Ptup(T1, _) = t1ype_eval(tinfer0_env(t1, ctx0))
     in
       T1
     end
   | T2Msnd(t1) => let
-      val- T1Ptup(_, T2) = tinfer0_env(t1, ctx0)
+      val- T1Ptup(_, T2) = t1ype_eval(tinfer0_env(t1, ctx0))
     in
       T2
     end
@@ -217,7 +233,7 @@ implement tinfer0_env(prgm, ctx0) =
   | T2Mhead(t1) => let
       val T1 = tinfer0_env(t1, ctx0)
       val-00 = t1ype_unify(T1, T1Plst(t1ype_new_ext()))
-      val- T1Plst(T2) = T1
+      val- T1Plst(T2) = t1ype_eval(T1)
     in
       T2
     end
@@ -232,7 +248,7 @@ implement tinfer0_env(prgm, ctx0) =
   | T2Mref_get(t1) => let
       val T1 = tinfer0_env(t1, ctx0)
       val-00 = t1ype_unify(T1, T1Pref(t1ype_new_ext()))
-      val- T1Pref(T2) = T1
+      val- T1Pref(T2) = t1ype_eval(T1)
     in
       T2
     end
@@ -240,7 +256,7 @@ implement tinfer0_env(prgm, ctx0) =
       val T1 = tinfer0_env(t1, ctx0)
       val T2 = tinfer0_env(t2, ctx0)
       val-00 = t1ype_unify(T1, T1Pref(t1ype_new_ext()))
-      val- T1Pref(T3) = T1
+      val- T1Pref(T3) = t1ype_eval(T1)
       val-00 = t1ype_unify(T2, T3)
     in
       T1Pemp

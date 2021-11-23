@@ -1,0 +1,16 @@
+[casey MySolution]$ make
+patscc main.dats -o main_dats -DATS_MEMALLOC_LIBC -D_GNU_SOURCE
+[casey MySolution]$ ./main_dats
+T1Mlet(x; T1Mann(TMref_new(T1Mint(3)); T1Pref(T1Pbas(int))); T1Mlet(inc; T1Mlam(ref; TMref_set(T1Mvar(ref), TMref_get(T1Mvar(x))));
+T1Mifb(T1Mbtf(true); T1Mapp(T1Mvar(inc); T1Mvar(x)); T1Memp())))
+==>
+T2Mlet([1]; T2Mann(TMref_new(T2Mint(3)); T1Pref(T1Pbas(int))); T2Mlet([2]; T2Mlam([3]; TMref_set(T2Mvar([3]), TMref_get(T2Mvar([1])))); T2Mift(T2Mbtf(true); T2Mapp(T2Mvar([2]); T2Mvar([1])); T2Memp())))
+---------------
+T1Mlet(sum; T1Mfix(sum; x; T1Mlam(acc; T1Mifb(T1Mopr(=; T1Mvar(x); T1Mint(0); T1Memp(); T1Mlet(_; TMref_set(T1Mvar(acc), T1Mopr(+; T1Mvar(x); TMref_get(T1Mvar(acc))); T1Mapp(T1Mapp(T1Mvar(sum); T1Mopr(+; T1Mvar(x); T1Mint(-1)); T1Mvar(acc)))))); T1Mlet(res; TMref_new(T1Mint(0)); T1Mlet(_; T1Mapp(T1Mapp(T1Mvar(sum); T1Mint(6)); T1Mvar(res)); T1Mvar(res))))
+===>
+T2Mlet([4]; T2Mfix([5]; [6]; T2Mlam([7]; T2Mift(T2Mopr(=; T2Mvar([6]); T2Mint(0); T2Memp(); T2Mlet([8]; TMref_set(T2Mvar([7]), T2Mopr(+; T2Mvar([6]); TMref_get(T2Mvar([7]))); T2Mapp(T2Mapp(T2Mvar([5]); T2Mopr(+; T2Mvar([6]); T2Mint(-1)); T2Mvar([7])))))); T2Mlet([9]; TMref_new(T2Mint(0)); T2Mlet([10]; T2Mapp(T2Mapp(T2Mvar([4]); T2Mint(6)); T2Mvar([9])); T2Mvar([9]))))
+=e=>
+ref 21
+---------------
+Type 0: T1Pbas(emp)
+Type 1: T1Pref(T1Pbas(int))
