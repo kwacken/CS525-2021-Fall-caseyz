@@ -32,7 +32,8 @@ val test1 =
     T1Mvar("res"))))
 
 val test2 =
-  T1Mifb(T1Mbtf(true), T1Mnil(), T1Mcons(T1Mint(3), T1Mnil()))
+  T1Mlet("foo", T1Mopr("=", T1Mint(0) :: T1Mint(1) :: nil),
+  T1Mifb(T1Mvar("foo"), T1Mnil(), T1Mcons(T1Mint(3), T1Mnil())))
 
 
 

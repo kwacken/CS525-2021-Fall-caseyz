@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+typedef struct lamval* (*lamval_fun_t)(struct lamval*, struct lamval**);
+
 struct lamval {
   enum {
     LV_INT,
@@ -28,7 +30,9 @@ struct lamval {
       struct lamval* snd_val;
     } tup;
     struct {
-
+      lamval_fun_t fun;
+      size_t env_len;
+      struct lamval** env;
     } clos_val;
   };
 };
@@ -40,6 +44,22 @@ lv_malloc(size_t n) {
   if (p0 != NULL) return p0;
   fprintf(stderr, "myalloc failed!!!\n");
   exit(1);
+}
+
+static inline struct lamval*
+lv_clos(lamval_fun_t fun,
+	size_t env_len,
+	struct lamval* env[]) {
+  struct lamval* p0;
+  p0 = lv_malloc(sizeof(struct lamval));
+  p0->tag = LV_CLOS;
+  p0->clos_val.fun = fun;
+  p0->clos_val.env_len = env_len;
+  p0->clos_val.env = lv_malloc(sizeof(struct lamval*) * env_len);
+  for (size_t i = 0; i < env_len; ++i) {
+    p0->clos_val.env[i] = env[i];
+  }
+  return p0;
 }
 
 static inline struct lamval*
@@ -103,38 +123,48 @@ lv_ref(struct lamval* v) {
 }
 
 static inline struct lamval*
-lamval_HEAD(struct lamval* v) {
+lv_HEAD(struct lamval* v) {
   return v->cons.car_val;
 }
 
 static inline struct lamval*
-lamval_TAIL(struct lamval* v) {
+lv_TAIL(struct lamval* v) {
   return v->cons.cdr_val;
 }
 
 static inline struct lamval*
-lamval_FST(struct lamval* v) {
+lv_FST(struct lamval* v) {
   return v->tup.fst_val;
 }
 
 static inline struct lamval*
-lamval_SND(struct lamval* v) {
+lv_SND(struct lamval* v) {
   return v->tup.snd_val;
 }
 
 static inline struct lamval*
-lamval_ISNIL(struct lamval* v) {
-  return lamval_bool(v->tag == LV_NIL);
+lv_ISNIL(struct lamval* v) {
+  return lv_bool(v->tag == LV_NIL);
 }
 
 static inline struct lamval*
-lamval_REF_GET(struct lamval* v) {
+lv_REF_GET(struct lamval* v) {
   return v->ref_val;
 }
 
 static inline struct lamval*
-lamval_REF_SET(struct lamval* v, struct lamval* o) {
+lv_REF_SET(struct lamval* v, struct lamval* o) {
   return v->ref_val = o;
+}
+
+static inline struct lamval*
+lv_PLUS(struct lamval* v, struct lamval* o) {
+  return lv_int(v->int_val + o->int_val);
+}
+
+static inline struct lamval*
+lv_EQUAL(struct lamval* v, struct lamval* o) {
+  return lv_bool(v->int_val == o->int_val);
 }
 
 
@@ -143,7 +173,7 @@ static inline void
 lv_print(struct lamval* x) {
   switch (x->tag) {
     case LV_CLOS:
-      printf("<lamval_cfn>");
+      printf("<lv_cfn>");
       break;
     case LV_INT:
       printf("%i", x->int_val);
