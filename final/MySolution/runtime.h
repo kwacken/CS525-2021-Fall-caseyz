@@ -5,6 +5,13 @@
 
 typedef struct lamval* (*lamval_fun_t)(struct lamval*, struct lamval**);
 
+#define LV_FUN_DEF(NAME, ARG)			\
+  struct lamval* NAME (struct lamval* ARG, struct lamval** env)
+
+#define lv_env_size(A) ((sizeof(A)) / (sizeof(A[0])))
+
+#define lv_env_var(VAR) (env[VAR])
+
 struct lamval {
   enum {
     LV_INT,
@@ -58,6 +65,23 @@ lv_clos(lamval_fun_t fun,
   p0->clos_val.env = lv_malloc(sizeof(struct lamval*) * env_len);
   for (size_t i = 0; i < env_len; ++i) {
     p0->clos_val.env[i] = env[i];
+  }
+  return p0;
+}
+
+static inline struct lamval*
+lv_fix(lamval_fun_t fun,
+	size_t env_len,
+	struct lamval* env[]) {
+  struct lamval* p0;
+  p0 = lv_malloc(sizeof(struct lamval));
+  p0->tag = LV_CLOS;
+  p0->clos_val.fun = fun;
+  p0->clos_val.env_len = env_len;
+  p0->clos_val.env = lv_malloc(sizeof(struct lamval*) * env_len + 1);
+  p0->clos_val.env[0] = p0;
+  for (size_t i = 1; i < env_len + 1; ++i) {
+    p0->clos_val.env[i] = env[i - 1];
   }
   return p0;
 }
@@ -167,7 +191,15 @@ lv_EQUAL(struct lamval* v, struct lamval* o) {
   return lv_bool(v->int_val == o->int_val);
 }
 
+static inline struct lamval*
+lv_APP(struct lamval* f, struct lamval* a) {
+  return f->clos_val.fun(a, f->clos_val.env);
+}
 
+static inline int
+lv_as_bool(struct lamval* b) {
+  return b->bool_val;
+}
 
 static inline void
 lv_print(struct lamval* x) {

@@ -1,16 +1,55 @@
-[casey MySolution]$ make
+[casey@t450s MySolution]$ make
 patscc main.dats -o main_dats -DATS_MEMALLOC_LIBC -D_GNU_SOURCE
-[casey MySolution]$ ./main_dats
-T1Mlet(x; T1Mann(TMref_new(T1Mint(3)); T1Pref(T1Pbas(int))); T1Mlet(inc; T1Mlam(ref; TMref_set(T1Mvar(ref), TMref_get(T1Mvar(x))));
-T1Mifb(T1Mbtf(true); T1Mapp(T1Mvar(inc); T1Mvar(x)); T1Memp())))
-==>
-T2Mlet([1]; T2Mann(TMref_new(T2Mint(3)); T1Pref(T1Pbas(int))); T2Mlet([2]; T2Mlam([3]; TMref_set(T2Mvar([3]), TMref_get(T2Mvar([1])))); T2Mift(T2Mbtf(true); T2Mapp(T2Mvar([2]); T2Mvar([1])); T2Memp())))
----------------
-T1Mlet(sum; T1Mfix(sum; x; T1Mlam(acc; T1Mifb(T1Mopr(=; T1Mvar(x); T1Mint(0); T1Memp(); T1Mlet(_; TMref_set(T1Mvar(acc), T1Mopr(+; T1Mvar(x); TMref_get(T1Mvar(acc))); T1Mapp(T1Mapp(T1Mvar(sum); T1Mopr(+; T1Mvar(x); T1Mint(-1)); T1Mvar(acc)))))); T1Mlet(res; TMref_new(T1Mint(0)); T1Mlet(_; T1Mapp(T1Mapp(T1Mvar(sum); T1Mint(6)); T1Mvar(res)); T1Mvar(res))))
-===>
-T2Mlet([4]; T2Mfix([5]; [6]; T2Mlam([7]; T2Mift(T2Mopr(=; T2Mvar([6]); T2Mint(0); T2Memp(); T2Mlet([8]; TMref_set(T2Mvar([7]), T2Mopr(+; T2Mvar([6]); TMref_get(T2Mvar([7]))); T2Mapp(T2Mapp(T2Mvar([5]); T2Mopr(+; T2Mvar([6]); T2Mint(-1)); T2Mvar([7])))))); T2Mlet([9]; TMref_new(T2Mint(0)); T2Mlet([10]; T2Mapp(T2Mapp(T2Mvar([4]); T2Mint(6)); T2Mvar([9])); T2Mvar([9]))))
-=e=>
-ref 21
----------------
-Type 0: T1Pbas(emp)
-Type 1: T1Pref(T1Pbas(int))
+[casey@t450s MySolution]$ ./main_dats
+#include "runtime.h"
+
+LV_FUN_DEF(lifted_11, y_4) {
+  struct lamval* tmp_if_res_12;
+  struct lamval* tmp_13;
+  tmp_13 = lv_int(0);
+  if (lv_as_bool(lv_EQUAL(y_4, tmp_13)))
+  {
+  struct lamval* tmp_14;
+  tmp_14 = lv_int(0);
+  tmp_if_res_12 = tmp_14;
+  } else
+  {
+  struct lamval* tmp_15;
+  tmp_15 = lv_int(-1);
+  tmp_if_res_12 = lv_PLUS(lv_env_var(1), lv_APP(lv_env_var(0), lv_PLUS(y_4, tmp_15)));
+  }
+  return tmp_if_res_12;
+}
+LV_FUN_DEF(lifted_9, x_2) {
+  struct lamval* env_10[] = {x_2, };
+  return lv_fix(lifted_11, lv_env_size(env_10), env_10);
+}
+LV_FUN_DEF(lifted_18, n_7) {
+  struct lamval* tmp_if_res_19;
+  struct lamval* tmp_20;
+  tmp_20 = lv_int(0);
+  if (lv_as_bool(lv_EQUAL(n_7, tmp_20)))
+  {
+  struct lamval* tmp_21;
+  tmp_21 = lv_int(1);
+  tmp_if_res_19 = tmp_21;
+  } else
+  {
+  struct lamval* tmp_22;
+  tmp_22 = lv_int(-1);
+  tmp_if_res_19 = lv_APP(lv_APP(lv_env_var(1), n_7), lv_APP(lv_env_var(0), lv_PLUS(n_7, tmp_22)));
+  }
+  return tmp_if_res_19;
+}
+int main() {
+  struct lamval* env_8[] = {};
+  struct lamval* tmp_16;
+  tmp_16 = lv_clos(lifted_9, lv_env_size(env_8), env_8);
+  struct lamval* env_17[] = {tmp_16, };
+  struct lamval* tmp_23;
+  tmp_23 = lv_fix(lifted_18, lv_env_size(env_17), env_17);
+  struct lamval* tmp_24;
+  tmp_24 = lv_int(8);
+  lv_print(lv_APP(tmp_23, tmp_24)); printf("\n");
+}
+

@@ -310,7 +310,7 @@ case+ trm0 of
 | T1Mlam(x1, T1, t2) =>
   T2Mlam(y1, T1, u2) where
   {
-    val y1 = t2var_new()
+    val y1 = t2var_new_t1var(x1)
     val u2 =
     trans12_env(t2, env1) where
     {
@@ -320,7 +320,7 @@ case+ trm0 of
 | T1Mlet(x1, t1, t2) =>
   T2Mlet(y1, t1, t2) where
   {
-    val y1 = t2var_new()
+    val y1 = t2var_new_t1var(x1)
     val t1 = trans12_env(t1, env0)
     val t2 = trans12_env(t2, T1ENVcons(x1, y1, env0))
   }
@@ -332,8 +332,8 @@ case+ trm0 of
          trans12_env(t3, env0))
 | T1Mfix(f0, x0, arg_ty_opt, res_ty_opt, body) =>
   T2Mfix(f1, x1, arg_ty_opt, res_ty_opt, b) where {
-    val f1 = t2var_new()
-    val x1 = t2var_new()
+    val f1 = t2var_new_t1var(f0)
+    val x1 = t2var_new_t1var(x0)
     val b  = trans12_env(body, T1ENVcons(f0, f1, T1ENVcons(x0, x1, env0)))
   }
 //
