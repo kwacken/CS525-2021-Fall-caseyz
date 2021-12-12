@@ -1,0 +1,66 @@
+* Final Report
+
+For the final, I extended the midterm compiler, which included a binding
+resolution and type inference pass, with a type erasing pass to C code.
+
+** C Runtime
+
+I created a C runtime based on a direct translation of the functional code, where each value is encoded in the [[file:runtime.h::struct lamval {][=struct lamval= type]]. The encoding is typical. The most interesting member is closure values, with them being stored as a function pointer, [[file:runtime.h::typedef struct lamval* (*lamval_fun_t)(struct lamval*, struct lamval**);][of =type lamval_fun_t=]], and an array representing the captured environment. [[file:runtime.h::lv_APP(struct lamval* f, struct lamval* a) {][Application]] is then simply invoking the function pointer with the appropriate argument and the environment array. Fixpoint functions use the /first/ element of the environment as the recursive value.
+
+I define a constructor function for each value form, including fixpoints, and a function for /each/ primitive operation (isnil, ref_set, etc.). Constructor functions follow an all lower-case naming scheme while primitive operations are uppercase.
+
+Because the translation is type erasing and because there is no typed IR in the
+compiler, it would be reasonable to include a debug version of the runtime
+enabled with a compiler flag to check type tags of values when appropriate. On
+the other hand, if I do not wish to include this, especially with the
+appropriate IRs, it would be best to erase the tags in =struct lamval= entirely.
+At the moment, their only use is in [[file:runtime.h::lv_print(struct lamval* x) {][=lv_print=]] which can be implemented for each
+variant and be chosen based off the final return type of the program.
+
+** Lambda 3 Pass
+
+*** Types
+
+Because =t2var= stores a sufficient amount of information: the string name, type information, and UID, it is unnecessary to create a new type for identifiers and I =typedef= =t3var= as =t2var= directly.
+
+[[file:lambda3.dats::datatype t3val ][=t3val=]] is the root of the pass. Each instance represents an /expression/ in C, where a majority are either a direct call to a constructor or a primitive operator. The most interesting values are the variable-like values: =T3Vvar=,  =T3Venv=, and =T3Vtmp=. =T3Vvar= represents, as expected, a /variable/ value which has been bound from a closure argument.
+
+=T3Venv= represents the index into the environment array. When capture occurs
+for a closure, the surrounding environment is flattened into an array
+representation in C. To facilitate access, the entire environment must be
+rebound to numeric indexes. For example, if I have the environment ={(x, 3),
+(y, 2)}=, I would like to convert this into an array of values in C =env = {3,
+2}= as well as the lookup ={(x, 0), (y, 1)}= in our compilation pass. Then by
+compiling the variable =x= in our source to =env[0]= I may retrieve values from
+the environment.
+
+=T3Vtmp= is the simplest. Each time I generate a value I wish to assign it to temporary, stack-based storage for later use. =T3Vtmp= represents one of these values. In the current implementation, it is only distinct from =T3Vvar= in that it is used in different places (function arguments vs. everything else), but are functionally interchangeable.
+
+[[file:lambda3.dats::datatype t3ins =][=t3ins=]] stands for the /statements/ in C. For our simple compiler, I only have
+various forms of declaration and assignment, if-then-else, and function return.
+
+Variable declaration is distinct from assignment for the purpose of if-then-else. Before an if-then-else, I generate a "result" variable which is assigned the result value of each branch. This allows us to very easily encode expression-conditionals without built-in support from C.
+
+Finally, [[file:lambda3.dats::datatype t3fun =][=t3fun=]] is for the /declarations/ in C. For now, this only includes function declarations, but could be expanded in the future. For example, with specialized, used-defined types, etc.
+
+*** Translation
+
+The actual translation pass is natural based on our data definitions. The main function [[file:lambda3.dats::fun trans23(t : t2erm): (t3val, t3ins_list, t3fun_list)][=trans23=]] is from a =t2erm= to =(t3val, t3ins_list, t3fun_list)= as a C program is composed of a main function =t3ins_list= and a set of declarations =t3fun_list=, while the =t3val= tells us which value is the /result/ of the program which I wish to print.
+
+As mentioned previously, the case of =T2Mlam= and =T2Mfix= are interesting in their context transformations. Specifically, they must compile their body under the assumption that the environment has all variables mapped to =T3Venv= integer values for indexing into the environment array.
+
+The case for =let= is of passing interest. Rather than using a "substitution"-based scheme, where I would take the value and bind it to the variable name in our pass's environment, I choose to assign it to a temporary in C and then bind the temporary variable name in our environment. This has a /very/ useful effect when let-binding closures. By assigning to a temporary first, it means the closure value is generated /once/ rather than every place it is used.
+
+*** Code Generation
+
+Because of the way our C runtime is configured and our data-types, the actual code generation is trivial. I generate a unique name for every variable using their string name and UID, values simply go to their respective function calls, and if-then-else is typical. Frankly, it was quite pleasing to have the generation be as simple as it was, and it produces fairly readable code.
+
+
+** Review and Future Extensions
+
+The only real issue with the code generation is the fact I keep function call semantics intact by having only single argument (plus environment) C functions. Although multiple nested functions can be inlined easily and there would be no overhead in that regard, there is a huge cost of allocating a new environment for /every/ closure. To resolve this, and as mentioned with specializing our =lv_print= function, I could make better use of type information to inform our transformations.
+
+With time, I would extend, at the very least, the compiler with two new passes:
+another type-reliant pass which did lambda lifting and uncurrying, and another
+to /type check/ the resulting IR before I attempt to generate C code from it.
+At that point, the C code could be much less generic, so tags could be erased and more efficient code could be output.
